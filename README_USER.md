@@ -28,7 +28,7 @@ Contract Advisor đọc hợp đồng của bạn và nói bằng lời thườn
 
 ## Bước 2: Dùng trang
 
-1. Mở trang web. Nếu có ô mật khẩu, nhập mật khẩu người vận hành đã cho bạn.
+1. Mở trang web và đăng nhập bằng tài khoản và mật khẩu do người vận hành cấp cho bạn. Nếu nhập sai nhiều lần, trang khóa tạm khoảng một phút.
 2. Chọn **Google Gemini** hoặc **OpenRouter**, dán key vào ô **API key**, bấm **Kiểm tra key**. Thấy "key dùng được" là xong. (Có thể có lựa chọn "Ollama": bỏ qua, nó chỉ dành cho người tự chạy trên máy cá nhân.)
 3. Kéo thả hợp đồng vào khung tải lên.
 4. (Không bắt buộc) Nhập lạm phát giả định mỗi năm để so sánh tiền các năm.

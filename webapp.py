@@ -46,6 +46,8 @@ app.config.update(
 # Hosted mode (env vars, for `gunicorn webapp:app`): WEBAPP_PASSWORD gates the page;
 # WEBAPP_OPEN=1 removes the gate for a public demo (visitors use their own key).
 PASSWORD = os.getenv("WEBAPP_PASSWORD", "")
+# WEBAPP_USERS="alice:pass1,bob:pass2" gives each person their own account (split at the first ":"; no commas in passwords)
+USERS = dict(p.strip().split(":", 1) for p in os.getenv("WEBAPP_USERS", "").split(",") if ":" in p)
 OPEN = os.getenv("WEBAPP_OPEN") == "1"
 HOSTED = bool(os.getenv("RENDER") or os.getenv("SPACE_ID"))
 if HOSTED:
@@ -117,9 +119,10 @@ PAGE = """<!doctype html>
 </style></head><body><main>
 {% if not ok %}
  <div class="card" style="max-width:400px;margin:60px auto">
-  <div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub">Nhập mật khẩu của trang để tiếp tục.</p></div></div>
+  <div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub">Đăng nhập để tiếp tục.</p></div></div>
   <form method="post" action="/login">
-   <label for="p">Mật khẩu</label><input id="p" type="password" name="password" autofocus required>
+   {% if users %}<label for="u">Tài khoản</label><input id="u" name="username" autocomplete="username" autofocus required>{% endif %}
+   <label for="p">Mật khẩu</label><input id="p" type="password" name="password" autocomplete="current-password" required>
    <p><button type="submit">Đăng nhập</button></p>
   </form>
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
@@ -300,7 +303,7 @@ def client_ip() -> str:
 
 
 def page(error: str = ""):
-    return render_template_string(PAGE, ok=OPEN or session.get("ok", False), error=error, hosted=HOSTED)
+    return render_template_string(PAGE, ok=OPEN or session.get("ok", False), error=error, hosted=HOSTED, users=bool(USERS))
 
 
 @app.get("/")
@@ -310,17 +313,22 @@ def index():
 
 @app.post("/login")
 def login():
-    ip = client_ip()
-    n, until = _fails.get(ip, (0, 0))
+    user = request.form.get("username", "")[:50] if USERS else ""
+    # keyed by account when accounts exist: behind a proxy the client IP cannot be trusted
+    key = ("u", user) if USERS else client_ip()
+    n, until = _fails.get(key, (0, 0))
     if time.time() < until:
         return page("Thử sai quá nhiều lần. Chờ một phút rồi thử lại."), 429
-    if hmac.compare_digest(request.form.get("password", "").encode(), PASSWORD.encode()):
+    want = USERS.get(user, "") if USERS else PASSWORD
+    got = request.form.get("password", "")
+    if want and hmac.compare_digest(got.encode(), want.encode()):
         session["ok"] = True
-        _fails.pop(ip, None)
+        _fails.pop(key, None)
         return redirect("/")
-    n += 1
-    _fails[ip] = (n, time.time() + 60 if n >= 5 else 0)
-    return page("Sai mật khẩu."), 401
+    if len(_fails) < 10000:
+        n += 1
+        _fails[key] = (n, time.time() + 60 if n >= 5 else 0)
+    return page("Sai tài khoản hoặc mật khẩu." if USERS else "Sai mật khẩu."), 401
 
 
 @app.post("/logout")
