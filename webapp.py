@@ -47,7 +47,8 @@ app.config.update(
 # WEBAPP_OPEN=1 removes the gate for a public demo (visitors use their own key).
 PASSWORD = os.getenv("WEBAPP_PASSWORD", "")
 OPEN = os.getenv("WEBAPP_OPEN") == "1"
-if os.getenv("RENDER") or os.getenv("SPACE_ID"):
+HOSTED = bool(os.getenv("RENDER") or os.getenv("SPACE_ID"))
+if HOSTED:
     app.config["SESSION_COOKIE_SECURE"] = True
 SHARE = False
 _fails: dict = {}  # ip -> (failed_count, locked_until)
@@ -136,7 +137,7 @@ PAGE = """<!doctype html>
   <div class="seg" id="prov">
    <label><input type="radio" name="provider" value="gemini" checked>Google Gemini</label>
    <label><input type="radio" name="provider" value="openrouter">OpenRouter</label>
-   <label><input type="radio" name="provider" value="ollama">Ollama (offline, trên máy)</label>
+   {% if not hosted %}<label><input type="radio" name="provider" value="ollama">Ollama (offline, trên máy)</label>{% endif %}
   </div>
   <div id="hint-gemini" class="warn">
    <b>Lấy key Gemini:</b> mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>, đăng nhập Google và tạo key.<br>
@@ -299,7 +300,7 @@ def client_ip() -> str:
 
 
 def page(error: str = ""):
-    return render_template_string(PAGE, ok=OPEN or session.get("ok", False), error=error)
+    return render_template_string(PAGE, ok=OPEN or session.get("ok", False), error=error, hosted=HOSTED)
 
 
 @app.get("/")
@@ -342,6 +343,8 @@ def friendly(e: Exception, cfg) -> tuple:
 
 
 def read_cfg(src):
+    if HOSTED and src.get("provider") == "ollama":
+        raise ValueError("Unknown provider")  # Ollama only makes sense on the user's own machine
     return ca.make_config(src.get("provider", ""), src.get("api_key", ""), src.get("model", ""))
 
 
