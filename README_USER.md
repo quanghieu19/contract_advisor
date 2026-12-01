@@ -28,6 +28,8 @@ Contract Advisor đọc hợp đồng của bạn và nói bằng lời thườn
 
 ## Bước 2: Dùng trang
 
+(Chọn ngôn ngữ **VI** hoặc **EN** bằng nút ở góc trên trước khi phân tích. Cả giao diện lẫn báo cáo sẽ dùng ngôn ngữ đó, dù hợp đồng viết bằng tiếng nào; các câu trích nguyên văn vẫn giữ ngôn ngữ gốc của hợp đồng. Đổi ngôn ngữ sau khi có báo cáo thì phải phân tích lại.)
+
 1. Mở trang web và đăng nhập bằng tài khoản và mật khẩu do người vận hành cấp cho bạn. Nếu nhập sai nhiều lần, trang khóa tạm khoảng một phút.
 2. Chọn **Google Gemini** hoặc **OpenRouter**, dán key vào ô **API key**, bấm **Kiểm tra key**. Thấy "key dùng được" là xong. (Có thể có lựa chọn "Ollama": bỏ qua, nó chỉ dành cho người tự chạy trên máy cá nhân.)
 3. Kéo thả hợp đồng vào khung tải lên.
@@ -60,4 +62,4 @@ Contract Advisor đọc hợp đồng của bạn và nói bằng lời thườn
 
 ## Chưa hỗ trợ
 
-PDF dạng ảnh quét, lãi suất thả nổi, và báo cáo bằng tiếng Việt (giải thích của AI hiện bằng tiếng Anh).
+PDF dạng ảnh quét, lãi suất thả nổi, và ngôn ngữ khác ngoài Việt/Anh.

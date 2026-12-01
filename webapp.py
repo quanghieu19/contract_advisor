@@ -117,102 +117,185 @@ PAGE = """<!doctype html>
  .hide{display:none}
  @media print{header,#setup,.noprint{display:none!important}body{background:#fff}.card{border:0}}
 </style></head><body><main>
+<style>.lang{display:flex;gap:4px}.lang button{padding:4px 10px;font-size:.85rem;background:#fff;color:var(--mg);border:1.5px solid var(--mg);border-radius:10px;cursor:pointer}.lang button.on{background:var(--mg);color:#fff}</style>
 {% if not ok %}
  <div class="card" style="max-width:400px;margin:60px auto">
-  <div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub">Đăng nhập để tiếp tục.</p></div></div>
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub" data-i="sub_login"></p></div></div><div class="lang"><button type="button" data-lang="vi">VI</button><button type="button" data-lang="en">EN</button></div></div>
   <form method="post" action="/login">
-   {% if users %}<label for="u">Tài khoản</label><input id="u" name="username" autocomplete="username" autofocus required>{% endif %}
-   <label for="p">Mật khẩu</label><input id="p" type="password" name="password" autocomplete="current-password" required>
-   <p><button type="submit">Đăng nhập</button></p>
+   {% if users %}<label for="u" data-i="lbl_user"></label><input id="u" name="username" autocomplete="username" autofocus required>{% endif %}
+   <label for="p" data-i="lbl_pass"></label><input id="p" type="password" name="password" autocomplete="current-password" required>
+   <p><button type="submit" data-i="btn_login"></button></p>
   </form>
-  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  {% if error %}<div class="err" data-i="{{ error }}"></div>{% endif %}
  </div>
 {% else %}
  <header>
-  <div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub">Trợ lí đọc hợp đồng · We love Momo</p></div></div>
-  <form method="post" action="/logout"><button class="ghost small" type="submit">Đăng xuất</button></form>
+  <div class="brand"><div class="logo">CA</div><div><h1>Contract Advisor</h1><p class="sub" data-i="tag"></p></div></div>
+  <div class="row" style="align-items:center;gap:8px;flex:0 0 auto"><div class="lang"><button type="button" data-lang="vi">VI</button><button type="button" data-lang="en">EN</button></div>
+  <form method="post" action="/logout"><button class="ghost small" type="submit" data-i="btn_logout"></button></form></div>
  </header>
- <div class="banner">Báo cáo chỉ cung cấp thông tin, không phải tư vấn pháp lý hay tài chính, và không thay thế chuyên gia có chuyên môn. Quyết định luôn là của bạn.</div>
+ <div class="banner" data-i="banner"></div>
 
  <div id="setup">
  <div class="card" style="margin-top:16px">
-  <div class="step"><b>1</b>Kết nối AI (key của bạn, hoặc chạy offline)</div>
+  <div class="step"><b>1</b><span data-i="s1"></span></div>
   <div class="seg" id="prov">
    <label><input type="radio" name="provider" value="gemini" checked>Google Gemini</label>
    <label><input type="radio" name="provider" value="openrouter">OpenRouter</label>
-   {% if not hosted %}<label><input type="radio" name="provider" value="ollama">Ollama (offline, trên máy)</label>{% endif %}
+   {% if not hosted %}<label><input type="radio" name="provider" value="ollama"><span data-i="prov_ollama"></span></label>{% endif %}
   </div>
-  <div id="hint-gemini" class="warn">
-   <b>Lấy key Gemini:</b> mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>, đăng nhập Google và tạo key.<br>
-   <b>Lưu ý riêng tư:</b> theo <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">điều khoản của Google</a>, với bản miễn phí, Google có thể dùng nội dung bạn gửi để cải thiện sản phẩm và người duyệt có thể đọc. Chỉ dùng key miễn phí cho hợp đồng mẫu hoặc không nhạy cảm. Với hợp đồng thật, dùng key của dự án có bật thanh toán.
-  </div>
-  <div id="hint-openrouter" class="warn hide">
-   <b>Lấy key OpenRouter:</b> mở <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> và tạo key.<br>
-   <b>Lưu ý riêng tư:</b> nội dung được chuyển tới nhà cung cấp mô hình mà OpenRouter chọn; chính sách dữ liệu tùy từng nhà cung cấp. Hãy tự đọc chính sách trước khi gửi hợp đồng thật.
-  </div>
-  <div id="hint-ollama" class="warn hide">
-   <b>Chế độ offline:</b> không cần key, hợp đồng không rời khỏi máy bạn. Cần cài <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, chạy <code>ollama pull qwen2.5:7b</code>, và đặt <code>OLLAMA_CONTEXT_LENGTH=16384</code> trước khi mở Ollama (mặc định quá ngắn cho hợp đồng). Chỉ chạy được khi trang web chạy trên chính máy có Ollama. Chất lượng trích xuất thấp hơn Gemini; hãy đối chiếu kỹ với câu gốc.
-  </div>
+  <div id="hint-gemini" class="warn" data-h="hint_gemini"></div>
+  <div id="hint-openrouter" class="warn hide" data-h="hint_or"></div>
+  <div id="hint-ollama" class="warn hide" data-h="hint_ol"></div>
   <div class="row">
-   <div id="keybox"><label for="key">API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Dán key vào đây"></div>
-   <div><label for="model">Mô hình (để trống nếu không rõ)</label><input id="model" type="text" autocomplete="off" placeholder="gemini-2.5-flash"></div>
+   <div id="keybox"><label for="key">API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" data-ph="ph_key"></div>
+   <div><label for="model" data-i="lbl_model"></label><input id="model" type="text" autocomplete="off"></div>
   </div>
   <div class="row" style="margin-top:12px">
-   <label style="font-weight:400;margin:0"><input type="checkbox" id="remember"> Nhớ key trong tab này (xóa khi đóng tab)</label>
-   <div><button class="ghost small" id="chk" type="button">Kiểm tra key</button> <span id="chkres" class="pill">chưa kiểm tra</span></div>
+   <label style="font-weight:400;margin:0"><input type="checkbox" id="remember"> <span data-i="remember"></span></label>
+   <div><button class="ghost small" id="chk" type="button" data-i="chk_btn"></button> <span id="chkres" class="pill"></span></div>
   </div>
-  <div class="note">Key chỉ đi cùng yêu cầu phân tích của bạn qua kết nối của trang này. Máy chủ không lưu, không ghi log và không ghi ra đĩa. Nội dung hợp đồng được gửi tới nhà cung cấp AI bạn chọn.</div>
+  <div class="note" data-i="key_note"></div>
  </div>
  <div class="card">
-  <div class="step"><b>2</b>Tải hợp đồng lên</div>
+  <div class="step"><b>2</b><span data-i="s2"></span></div>
   <form id="f">
-   <div id="drop"><strong id="fname">Kéo thả tệp vào đây hoặc bấm để chọn</strong><div class="note">.pdf có chữ chọn được, hoặc .txt (tối đa 20 MB). PDF scan dạng ảnh chưa đọc được.</div></div>
+   <div id="drop"><strong id="fname"></strong><div class="note" data-i="drop_n"></div></div>
    <input id="file" type="file" name="file" accept=".pdf,.txt" class="hide" required>
-   <label for="inf">Lạm phát giả định mỗi năm, % (không bắt buộc)</label>
-   <input id="inf" type="number" name="inflation" step="0.1" min="-50" max="500" placeholder="ví dụ 4">
-   <p><button id="go" type="submit">Phân tích hợp đồng</button></p>
+   <label for="inf" data-i="lbl_inf"></label>
+   <input id="inf" type="number" name="inflation" step="0.1" min="-50" max="500" data-ph="ph_inf">
+   <p class="note" data-i="lang_note"></p>
+   <p><button id="go" type="submit"></button></p>
   </form>
   <div id="err" class="err"></div>
  </div>
  </div>
 
  <div id="out" class="hide">
-  <div class="row noprint" style="margin:8px 0"><button class="ghost small" id="again" type="button" style="flex:0 0 auto">← Phân tích tệp khác</button><button class="ghost small" id="print" type="button" style="flex:0 0 auto">In / lưu PDF</button></div>
+  <div class="row noprint" style="margin:8px 0"><button class="ghost small" id="again" type="button" style="flex:0 0 auto" data-i="again"></button><button class="ghost small" id="print" type="button" style="flex:0 0 auto" data-i="print"></button></div>
   <div id="tabs" class="tabs"></div><div id="rep"></div>
  </div>
-
+{% endif %}
  <script>
  const $=id=>document.getElementById(id);
- const PRESET={gemini:'gemini-2.5-flash',openrouter:'google/gemini-2.5-flash',ollama:'qwen2.5:7b'};
  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+ // All UI text lives here. Both languages are required for every key. Hint strings contain our own static links only.
+ const T={
+ vi:{
+  sub_login:'Đăng nhập để tiếp tục.',lbl_user:'Tài khoản',lbl_pass:'Mật khẩu',btn_login:'Đăng nhập',
+  err_pw:'Sai mật khẩu.',err_acct:'Sai tài khoản hoặc mật khẩu.',err_lock:'Thử sai quá nhiều lần. Chờ một phút rồi thử lại.',
+  tag:'Trợ lí đọc hợp đồng · We love Momo',btn_logout:'Đăng xuất',
+  banner:'Báo cáo chỉ cung cấp thông tin, không phải tư vấn pháp lý hay tài chính, và không thay thế chuyên gia có chuyên môn. Quyết định luôn là của bạn.',
+  s1:'Kết nối AI (key của bạn, hoặc chạy offline)',prov_ollama:'Ollama (offline, trên máy)',
+  hint_gemini:'<b>Lấy key Gemini:</b> mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>, đăng nhập Google và tạo key.<br><b>Lưu ý riêng tư:</b> theo <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">điều khoản của Google</a>, với bản miễn phí, Google có thể dùng nội dung bạn gửi để cải thiện sản phẩm và người duyệt có thể đọc. Chỉ dùng key miễn phí cho hợp đồng mẫu hoặc không nhạy cảm. Với hợp đồng thật, dùng key của dự án có bật thanh toán.',
+  hint_or:'<b>Lấy key OpenRouter:</b> mở <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> và tạo key.<br><b>Lưu ý riêng tư:</b> nội dung được chuyển tới nhà cung cấp mô hình mà OpenRouter chọn; chính sách dữ liệu tùy từng nhà cung cấp. Hãy tự đọc chính sách trước khi gửi hợp đồng thật.',
+  hint_ol:'<b>Chế độ offline:</b> không cần key, hợp đồng không rời khỏi máy bạn. Cần cài <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, chạy <code>ollama pull qwen2.5:7b</code>, và đặt <code>OLLAMA_CONTEXT_LENGTH=16384</code> trước khi mở Ollama. Chỉ chạy được khi trang web chạy trên chính máy có Ollama. Chất lượng trích xuất thấp hơn Gemini; hãy đối chiếu kỹ với câu gốc.',
+  ph_key:'Dán key vào đây',lbl_model:'Mô hình (để trống nếu không rõ)',remember:'Nhớ key trong tab này (xóa khi đóng tab)',
+  chk_btn:'Kiểm tra key',chk_none:'chưa kiểm tra',chk_run:'đang kiểm tra...',chk_ok:'key dùng được',chk_conn:'không kết nối được',chk_err:'lỗi',
+  key_note:'Key chỉ đi cùng yêu cầu phân tích của bạn qua kết nối của trang này. Máy chủ không lưu, không ghi log và không ghi ra đĩa. Nội dung hợp đồng được gửi tới nhà cung cấp AI bạn chọn.',
+  s2:'Tải hợp đồng lên',drop_t:'Kéo thả tệp vào đây hoặc bấm để chọn',drop_n:'.pdf có chữ chọn được, hoặc .txt (tối đa 20 MB). PDF scan dạng ảnh chưa đọc được.',
+  lbl_inf:'Lạm phát giả định mỗi năm, % (không bắt buộc)',ph_inf:'ví dụ 4',
+  lang_note:'Báo cáo sẽ được viết bằng ngôn ngữ đang chọn ở góc trên (VI/EN), dù hợp đồng viết bằng ngôn ngữ nào. Các câu trích nguyên văn vẫn giữ ngôn ngữ gốc của hợp đồng.',
+  go:'Phân tích hợp đồng',go_run:'Đang phân tích... (có thể mất một phút)',
+  again:'← Phân tích tệp khác',print:'In / lưu PDF',
+  err_generic:'Có lỗi xảy ra.',err_net:'Không kết nối được tới máy chủ.',
+  switched:'Đã đổi ngôn ngữ. Hãy phân tích lại để có báo cáo bằng ngôn ngữ mới.',
+  r_cost:'CHI PHÍ THẬT',r_yr:'/năm',r_cost_d:(tot,cur,real)=>'Phí tăng mỗi năm (CAGR). Tổng cam kết: '+tot+' '+cur+(real?'. Sau lạm phát: '+real:''),
+  r_ret:'LỢI SUẤT THỰC NHẬN',r_ret_d:(g,real)=>'IRR sau phí và thuế. Trước phí và thuế: '+g+(real?'. Sau lạm phát: '+real:''),
+  r_nc:'Chưa tính được',r_nc_d:'Hợp đồng thiếu số liệu để tính.',
+  r_dl:'HẠN CHÓT BÁO KHÔNG GIA HẠN',r_left:n=>'Còn '+n+' ngày. Cần kiểm tra cách tính ngày trong hợp đồng.',r_past:n=>'Đã qua '+n+' ngày. Cần kiểm tra cách tính ngày trong hợp đồng.',
+  r_dl_na:'Chưa xác định',r_dl_na_d:'Hợp đồng thiếu ngày đáo hạn hoặc số ngày báo trước.',
+  r_ar:'TỰ GIA HẠN',yes:'Có',no:'Không',unclear:'Chưa rõ',r_term:n=>'Kỳ gia hạn '+n+' tháng. ',r_unil:'Đổi điều khoản đơn phương: ',
+  h_sched:'Khoản phải trả theo từng kỳ',w_uneven:'Mức tăng mỗi kỳ không đều, nên CAGR chỉ là mức trung bình; hãy xem từng kỳ ở trên.',
+  h_plain:'Giải thích bằng lời thường',e_ret:'Về lợi suất / chi phí',e_ar:'Về tự gia hạn',e_pay:'Về thanh toán tự động',
+  h_ev:'Câu gốc trong hợp đồng (bằng chứng)',n_ev:'Các câu trích giữ nguyên ngôn ngữ của hợp đồng.',
+  h_legal:'Điểm pháp lý đáng lưu ý',verify:'Nên hỏi chuyên gia',h_neg:'Điểm có thể đề nghị bên kia (không đảm bảo được chấp nhận)',eg:'Ví dụ câu hỏi: ',
+  h_q:'Câu nên hỏi bên phát hành',h_gap:'Thông tin còn thiếu hoặc chưa rõ',tab:n=>'Hợp đồng '+n,
+  foot:(p,m)=>'Phân tích bằng '+p+' · '+m+'. Kết quả có thể khác khi dùng nhà cung cấp hoặc mô hình khác.'
+ },
+ en:{
+  sub_login:'Sign in to continue.',lbl_user:'Account',lbl_pass:'Password',btn_login:'Sign in',
+  err_pw:'Wrong password.',err_acct:'Wrong account or password.',err_lock:'Too many failed attempts. Wait a minute and try again.',
+  tag:'Contract reading assistant · We love Momo',btn_logout:'Sign out',
+  banner:'This report provides information only. It is not legal or financial advice and does not replace a qualified professional. The decision is always yours.',
+  s1:'Connect an AI (your own key, or run offline)',prov_ollama:'Ollama (offline, on this computer)',
+  hint_gemini:'<b>Get a Gemini key:</b> open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>, sign in with Google and create a key.<br><b>Privacy note:</b> under <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Google\\'s terms</a>, on the free tier Google may use what you send to improve its products and human reviewers may read it. Use a free key only for sample or non-sensitive contracts. For real contracts, use a key from a project with billing enabled.',
+  hint_or:'<b>Get an OpenRouter key:</b> open <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> and create a key.<br><b>Privacy note:</b> your content is passed to whichever model provider OpenRouter selects; data policies differ by provider. Read the policy yourself before sending a real contract.',
+  hint_ol:'<b>Offline mode:</b> no key needed and the contract never leaves your computer. Install <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, run <code>ollama pull qwen2.5:7b</code>, and set <code>OLLAMA_CONTEXT_LENGTH=16384</code> before starting Ollama. It only works when this web app runs on the same computer as Ollama. Extraction quality is lower than Gemini; check the quotes carefully.',
+  ph_key:'Paste your key here',lbl_model:'Model (leave empty if unsure)',remember:'Remember key in this tab (cleared when the tab closes)',
+  chk_btn:'Test key',chk_none:'not tested',chk_run:'testing...',chk_ok:'key works',chk_conn:'cannot connect',chk_err:'error',
+  key_note:'The key only travels with your analysis request through this page\\'s connection. The server does not store it, log it or write it to disk. The contract text is sent to the AI provider you choose.',
+  s2:'Upload the contract',drop_t:'Drag a file here or click to choose',drop_n:'.pdf with selectable text, or .txt (max 20 MB). Scanned image PDFs cannot be read yet.',
+  lbl_inf:'Assumed yearly inflation, % (optional)',ph_inf:'e.g. 4',
+  lang_note:'The report is written in the language selected at the top (VI/EN), whatever language the contract is in. Quotes from the contract stay in the contract\\'s original language.',
+  go:'Analyze contract',go_run:'Analyzing... (may take a minute)',
+  again:'← Analyze another file',print:'Print / save PDF',
+  err_generic:'Something went wrong.',err_net:'Cannot reach the server.',
+  switched:'Language changed. Analyze again to get the report in the new language.',
+  r_cost:'TRUE COST',r_yr:'/year',r_cost_d:(tot,cur,real)=>'Yearly increase in what you pay (CAGR). Total commitment: '+tot+' '+cur+(real?'. After inflation: '+real:''),
+  r_ret:'NET RETURN RECEIVED',r_ret_d:(g,real)=>'IRR after fees and tax. Before fees and tax: '+g+(real?'. After inflation: '+real:''),
+  r_nc:'Cannot compute',r_nc_d:'The contract lacks the data needed to compute this.',
+  r_dl:'DEADLINE TO GIVE NOTICE OF NON-RENEWAL',r_left:n=>n+' days left. Check how the contract counts days.',r_past:n=>n+' days ago. Check how the contract counts days.',
+  r_dl_na:'Not determined',r_dl_na_d:'The contract lacks a maturity date or a notice period.',
+  r_ar:'AUTO-RENEWAL',yes:'Yes',no:'No',unclear:'Unclear',r_term:n=>'Renewal term: '+n+' months. ',r_unil:'Issuer can change terms unilaterally: ',
+  h_sched:'Amount payable per period',w_uneven:'The increase is not the same each period, so CAGR is only an average; see each period above.',
+  h_plain:'Plain-language explanation',e_ret:'About the return / cost',e_ar:'About auto-renewal',e_pay:'About automatic payment',
+  h_ev:'Quotes from the contract (evidence)',n_ev:'Quotes are kept in the contract\\'s original language.',
+  h_legal:'Legal points worth noting',verify:'Ask a professional',h_neg:'Points you could raise with the other side (acceptance is not guaranteed)',eg:'Example wording: ',
+  h_q:'Questions to ask the issuer',h_gap:'Missing or unclear information',tab:n=>'Contract '+n,
+  foot:(p,m)=>'Analyzed with '+p+' · '+m+'. Results may differ with another provider or model.'
+ }};
+ let LANG='vi';
+ try{const s=localStorage.getItem('ca_lang');LANG=(s==='vi'||s==='en')?s:((navigator.language||'').toLowerCase().startsWith('vi')?'vi':'en')}catch(_){}
+ const t=k=>T[LANG][k];
+ let reportLang=null;
+ function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i)||'');
+  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h)); // static strings from T only
+  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  if($('fname')&&!($('file').files[0]))$('fname').textContent=t('drop_t');
+  if($('go')&&!$('go').disabled)$('go').textContent=t('go');
+  if($('chkres'))setChk(chkState);
+  if($('model'))syncProv()}
+ let chkState='none';
+ function setChk(s,txt){chkState=s;const r=$('chkres');r.className='pill'+(s==='ok'?' ok':s==='bad'?' bad':'');r.textContent=s==='none'?t('chk_none'):s==='run'?t('chk_run'):s==='ok'?t('chk_ok'):(txt||t('chk_err'))}
+ document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.lang===LANG)return;LANG=b.dataset.lang;try{localStorage.setItem('ca_lang',LANG)}catch(_){}
+  if($('out')&&!$('out').classList.contains('hide')&&reportLang!==LANG){$('out').classList.add('hide');$('setup').classList.remove('hide');applyLang();$('err').textContent=t('switched');return}
+  applyLang()}));
+
+ if($('setup')){
+ const PRESET={gemini:'gemini-2.5-flash',openrouter:'google/gemini-2.5-flash',ollama:'qwen2.5:7b'};
  function prov(){return document.querySelector('input[name=provider]:checked').value}
- function syncProv(){const p=prov();$('hint-gemini').classList.toggle('hide',p!=='gemini');$('hint-openrouter').classList.toggle('hide',p!=='openrouter');$('hint-ollama').classList.toggle('hide',p!=='ollama');$('keybox').classList.toggle('hide',p==='ollama');$('model').placeholder=PRESET[p];$('chkres').className='pill';$('chkres').textContent='chưa kiểm tra'}
- document.querySelectorAll('input[name=provider]').forEach(r=>r.addEventListener('change',syncProv));
+ window.syncProv=function(){const p=prov();$('hint-gemini').classList.toggle('hide',p!=='gemini');$('hint-openrouter').classList.toggle('hide',p!=='openrouter');$('hint-ollama').classList.toggle('hide',p!=='ollama');$('keybox').classList.toggle('hide',p==='ollama');$('model').placeholder=PRESET[p]}
+ document.querySelectorAll('input[name=provider]').forEach(r=>r.addEventListener('change',()=>{syncProv();setChk('none')}));
  try{const k=sessionStorage.getItem('ca_key');if(k){$('key').value=k;$('remember').checked=true}}catch(_){}
  $('remember').addEventListener('change',()=>{try{if(!$('remember').checked)sessionStorage.removeItem('ca_key')}catch(_){}});
- syncProv();
  function remember(){try{if($('remember').checked)sessionStorage.setItem('ca_key',$('key').value)}catch(_){}}
 
  const drop=$('drop'),file=$('file');
  drop.addEventListener('click',()=>file.click());
- file.addEventListener('change',()=>{$('fname').textContent=file.files[0]?file.files[0].name:'Kéo thả tệp vào đây hoặc bấm để chọn'});
- ['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
- ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+ file.addEventListener('change',()=>{$('fname').textContent=file.files[0]?file.files[0].name:t('drop_t')});
+ ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+ ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
  drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){file.files=e.dataTransfer.files;file.dispatchEvent(new Event('change'))}});
 
- function creds(){return {provider:prov(),api_key:$('key').value.trim(),model:$('model').value.trim()}}
+ function creds(){return {provider:prov(),api_key:$('key').value.trim(),model:$('model').value.trim(),lang:LANG}}
  $('chk').addEventListener('click',async()=>{
-  const r=$('chkres');r.className='pill';r.textContent='đang kiểm tra...';$('chk').disabled=true;
+  setChk('run');$('chk').disabled=true;
   try{const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(creds())});
    if(res.status===401){location.reload();return}
    const j=await res.json();
-   if(res.ok){r.className='pill ok';r.textContent='key dùng được';remember()}else{r.className='pill bad';r.textContent=j.error||'lỗi'}
-  }catch(_){r.className='pill bad';r.textContent='không kết nối được'}
+   if(res.ok){setChk('ok');remember()}else setChk('bad',j.error)
+  }catch(_){setChk('bad',t('chk_conn'))}
   $('chk').disabled=false});
 
- const pct=x=>x==null?'—':(x*100).toFixed(2).replace('.',',')+'%';
- const num=x=>x==null?'—':Number(x).toLocaleString('vi-VN',{maximumFractionDigits:2});
- function tile(cls,k,v,d){const t=el('div','tile '+cls);t.append(el('div','k',k),el('div','v',v),el('div','d',d));return t}
+ const loc=()=>LANG==='vi'?'vi-VN':'en-US';
+ const pct=x=>x==null?'—':(x*100).toFixed(2).replace('.',LANG==='vi'?',':'.')+'%';
+ const num=x=>x==null?'—':Number(x).toLocaleString(loc(),{maximumFractionDigits:2});
+ function tile(cls,k,v,d){const e=el('div','tile '+cls);e.append(el('div','k',k),el('div','v',v),el('div','d',d));return e}
  function list(items){const u=el('ul','plain');items.forEach(i=>u.append(el('li',null,i)));return u}
 
  function renderOne(c){
@@ -220,68 +303,70 @@ PAGE = """<!doctype html>
   box.append(el('div','banner sum',a.plain_summary));
   const tiles=el('div','tiles');
   const pg=m.payment_growth,rt=m.returns||{},ar=m.auto_renewal||{};
-  if(pg)tiles.append(tile('dark','CHI PHÍ THẬT',pct(pg.cagr_nominal)+'/năm','Phí tăng mỗi năm (CAGR). Tổng cam kết: '+num(pg.total_commitment)+' '+(ext.payments.currency||'')+(pg.real_cagr!=null?'. Sau lạm phát: '+pct(pg.real_cagr):'')));
-  else if(rt.computable)tiles.append(tile('dark','LỢI SUẤT THỰC NHẬN',pct(rt.net_annual_return_irr)+'/năm','IRR sau phí và thuế. Trước phí và thuế: '+pct(rt.gross_annual_return_irr)+(rt.real_net_return_after_inflation!=null?'. Sau lạm phát: '+pct(rt.real_net_return_after_inflation):'')));
-  else tiles.append(tile('dark','CHI PHÍ THẬT','Chưa tính được',rt.reason||'Hợp đồng thiếu số liệu để tính.'));
-  if(ar.notice_deadline){const n=ar.days_until_deadline;tiles.append(tile('','HẠN CHÓT BÁO KHÔNG GIA HẠN',ar.notice_deadline,n>=0?'Còn '+n+' ngày. Cần kiểm tra cách tính ngày trong hợp đồng.':'Đã qua '+(-n)+' ngày. Cần kiểm tra cách tính ngày trong hợp đồng.'))}
-  else tiles.append(tile('','HẠN CHÓT BÁO KHÔNG GIA HẠN','Chưa xác định','Hợp đồng thiếu ngày đáo hạn hoặc số ngày báo trước.'));
-  const lab={yes:'Có',no:'Không',unclear:'Chưa rõ'};
-  tiles.append(tile('','TỰ GIA HẠN',lab[ext.auto_renewal.present]||'Chưa rõ',(ext.auto_renewal.renewal_term_months?'Kỳ gia hạn '+ext.auto_renewal.renewal_term_months+' tháng. ':'')+'Đổi điều khoản đơn phương: '+(lab[ext.auto_renewal.issuer_can_change_unilaterally]||'Chưa rõ')));
+  if(pg)tiles.append(tile('dark',t('r_cost'),pct(pg.cagr_nominal)+t('r_yr'),t('r_cost_d')(num(pg.total_commitment),ext.payments.currency||'',pg.real_cagr!=null?pct(pg.real_cagr):'')));
+  else if(rt.computable)tiles.append(tile('dark',t('r_ret'),pct(rt.net_annual_return_irr)+t('r_yr'),t('r_ret_d')(pct(rt.gross_annual_return_irr),rt.real_net_return_after_inflation!=null?pct(rt.real_net_return_after_inflation):'')));
+  else tiles.append(tile('dark',t('r_cost'),t('r_nc'),rt.reason||t('r_nc_d')));
+  if(ar.notice_deadline){const n=ar.days_until_deadline;tiles.append(tile('',t('r_dl'),ar.notice_deadline,n>=0?t('r_left')(n):t('r_past')(-n)))}
+  else tiles.append(tile('',t('r_dl'),t('r_dl_na'),t('r_dl_na_d')));
+  const lab=v=>t(v==='yes'?'yes':v==='no'?'no':'unclear');
+  tiles.append(tile('',t('r_ar'),lab(ext.auto_renewal.present),(ext.auto_renewal.renewal_term_months?t('r_term')(ext.auto_renewal.renewal_term_months):'')+t('r_unil')+lab(ext.auto_renewal.issuer_can_change_unilaterally)));
   box.append(tiles);
 
   const sch=ext.payments.schedule||[];
   if(sch.length>=2){
-   box.append(el('h2',null,'Khoản phải trả theo từng kỳ'));
+   box.append(el('h2',null,t('h_sched')));
    const bars=el('div','bars'),mx=Math.max(...sch.map(s=>s.amount))||1;
    sch.forEach((s,i)=>{const b=el('div','bar'),tr=el('div','tr'),fl=el('div','fl'+(i===sch.length-1?' last':''));
     fl.style.width=Math.max(2,s.amount/mx*100)+'%';tr.append(fl);
-    const g=i>0&&sch[i-1].amount>0?' ('+(s.amount/sch[i-1].amount-1>=0?'+':'')+((s.amount/sch[i-1].amount-1)*100).toFixed(1).replace('.',',')+'%)':'';
+    const g=i>0&&sch[i-1].amount>0?' ('+(s.amount/sch[i-1].amount-1>=0?'+':'')+((s.amount/sch[i-1].amount-1)*100).toFixed(1).replace('.',LANG==='vi'?',':'.')+'%)':'';
     b.append(el('div','lb',s.period_label),tr,el('div','v',num(s.amount)+g));bars.append(b)});
    box.append(bars);
-   if(pg&&!pg.uniform)box.append(el('div','warn','Mức tăng mỗi kỳ không đều, nên CAGR chỉ là mức trung bình; hãy xem từng kỳ ở trên.'))
+   if(pg&&!pg.uniform)box.append(el('div','warn',t('w_uneven')))
   }
   if(rt.computable&&rt.cagr_note)box.append(el('div','note',rt.cagr_note));
 
-  box.append(el('h2',null,'Giải thích bằng lời thường'));
-  [['Về lợi suất / chi phí',a.returns_explanation],['Về tự gia hạn',a.auto_renewal_explanation],['Về thanh toán tự động',a.payment_explanation]].forEach(([t,x])=>{
-   const d=el('details');d.append(el('summary',null,t),el('p',null,x));d.open=true;box.append(d)});
+  box.append(el('h2',null,t('h_plain')));
+  [[t('e_ret'),a.returns_explanation],[t('e_ar'),a.auto_renewal_explanation],[t('e_pay'),a.payment_explanation]].forEach(([h,x])=>{
+   const d=el('details');d.append(el('summary',null,h),el('p',null,x));d.open=true;box.append(d)});
 
   const ev=[].concat(ext.financial.evidence||[],ext.auto_renewal.evidence||[],ext.payments.evidence||[]);
-  if(ev.length){box.append(el('h2',null,'Câu gốc trong hợp đồng (bằng chứng)'));
+  if(ev.length){box.append(el('h2',null,t('h_ev')),el('div','note',t('n_ev')));
    ev.forEach(e=>{const q=el('div','quote','“'+e.quote+'”');if(e.clause_ref)q.append(el('small',null,e.clause_ref));box.append(q)})}
 
-  if(a.legal_observations.length){box.append(el('h2',null,'Điểm pháp lý đáng lưu ý'));
+  if(a.legal_observations.length){box.append(el('h2',null,t('h_legal')));
    a.legal_observations.forEach(o=>{const i=el('div','item');i.append(el('h3',null,o.topic),el('div',null,o.what_the_contract_says),el('div','note',o.why_it_matters_plain_language));
-    if(o.verify_with_professional)i.append(el('span','pill ok','Nên hỏi chuyên gia'));box.append(i)})}
-  if(a.negotiation_points.length){box.append(el('h2',null,'Điểm có thể đề nghị bên kia (không đảm bảo được chấp nhận)'));
-   a.negotiation_points.forEach(n=>{const i=el('div','item');i.append(el('h3',null,n.point_to_raise),el('div',null,n.reason),el('div','eg','Ví dụ câu hỏi: '+n.example_wording));box.append(i)})}
-  if(a.questions_for_issuer.length){box.append(el('h2',null,'Câu nên hỏi bên phát hành'));box.append(list(a.questions_for_issuer))}
-  if(a.information_gaps.length){box.append(el('h2',null,'Thông tin còn thiếu hoặc chưa rõ'));box.append(list(a.information_gaps))}
+    if(o.verify_with_professional)i.append(el('span','pill ok',t('verify')));box.append(i)})}
+  if(a.negotiation_points.length){box.append(el('h2',null,t('h_neg')));
+   a.negotiation_points.forEach(n=>{const i=el('div','item');i.append(el('h3',null,n.point_to_raise),el('div',null,n.reason),el('div','eg',t('eg')+n.example_wording));box.append(i)})}
+  if(a.questions_for_issuer.length){box.append(el('h2',null,t('h_q')));box.append(list(a.questions_for_issuer))}
+  if(a.information_gaps.length){box.append(el('h2',null,t('h_gap')));box.append(list(a.information_gaps))}
   return box}
 
  function render(j){
+  reportLang=j.lang;
   const rep=$('rep'),tabs=$('tabs');rep.replaceChildren();tabs.replaceChildren();
   const views=j.contracts.map(renderOne);
   j.contracts.forEach((c,i)=>{const v=views[i];rep.append(v);
-   const b=el('button',i===0?'on':'',c.extraction.contract_title||('Hợp đồng '+(i+1)));b.type='button';
+   const b=el('button',i===0?'on':'',c.extraction.contract_title||t('tab')(i+1));b.type='button';
    b.addEventListener('click',()=>{views.forEach((x,k)=>x.classList.toggle('hide',k!==i));[...tabs.children].forEach((x,k)=>x.classList.toggle('on',k===i))});
    if(j.contracts.length>1)tabs.append(b);if(i>0)v.classList.add('hide')});
-  rep.append(el('div','disc',j.disclaimer),el('div','note','Phân tích bằng '+j.provider+' · '+j.model+'. Kết quả có thể khác khi dùng nhà cung cấp hoặc mô hình khác.'));
+  rep.append(el('div','disc',j.disclaimer),el('div','note',t('foot')(j.provider,j.model)));
   $('setup').classList.add('hide');$('out').classList.remove('hide');window.scrollTo(0,0)}
  $('again').addEventListener('click',()=>{$('out').classList.add('hide');$('setup').classList.remove('hide')});
  $('print').addEventListener('click',()=>window.print());
 
  $('f').addEventListener('submit',async e=>{
-  e.preventDefault();$('err').textContent='';const go=$('go');go.disabled=true;go.textContent='Đang phân tích... (có thể mất một phút)';
-  try{const fd=new FormData($('f'));const c=creds();fd.append('provider',c.provider);fd.append('api_key',c.api_key);fd.append('model',c.model);
+  e.preventDefault();$('err').textContent='';const go=$('go');go.disabled=true;go.textContent=t('go_run');
+  try{const fd=new FormData($('f'));const c=creds();fd.append('provider',c.provider);fd.append('api_key',c.api_key);fd.append('model',c.model);fd.append('lang',LANG);
    const r=await fetch('/analyze',{method:'POST',body:fd});
    if(r.status===401){location.reload();return}
    const j=await r.json();
-   if(!r.ok)$('err').textContent=j.error||'Có lỗi xảy ra.';else{remember();render(j)}
-  }catch(_){$('err').textContent='Không kết nối được tới máy chủ.'}
-  go.disabled=false;go.textContent='Phân tích hợp đồng'});
+   if(!r.ok)$('err').textContent=j.error||t('err_generic');else{remember();render(j)}
+  }catch(_){$('err').textContent=t('err_net')}
+  go.disabled=false;go.textContent=t('go')});
+ }
+ applyLang();
  </script>
-{% endif %}
 </main></body></html>"""
 
 
@@ -318,7 +403,7 @@ def login():
     key = ("u", user) if USERS else client_ip()
     n, until = _fails.get(key, (0, 0))
     if time.time() < until:
-        return page("Thử sai quá nhiều lần. Chờ một phút rồi thử lại."), 429
+        return page("err_lock"), 429
     want = USERS.get(user, "") if USERS else PASSWORD
     got = request.form.get("password", "")
     if want and hmac.compare_digest(got.encode(), want.encode()):
@@ -328,7 +413,7 @@ def login():
     if len(_fails) < 10000:
         n += 1
         _fails[key] = (n, time.time() + 60 if n >= 5 else 0)
-    return page("Sai tài khoản hoặc mật khẩu." if USERS else "Sai mật khẩu."), 401
+    return page("err_acct" if USERS else "err_pw"), 401
 
 
 @app.post("/logout")
@@ -337,17 +422,47 @@ def logout():
     return redirect("/")
 
 
-def friendly(e: Exception, cfg) -> tuple:
-    """(message in Vietnamese, http status); the key is never echoed back."""
-    if isinstance(e, openai.AuthenticationError) or isinstance(e, openai.PermissionDeniedError):
-        return "Key không hợp lệ hoặc không có quyền dùng mô hình này.", 400
+MSG = {
+    "vi": {
+        "login": "Vui lòng đăng nhập.", "auth": "Key không hợp lệ hoặc không có quyền dùng mô hình này.",
+        "rate": "Key đã hết hạn mức hoặc bị giới hạn tốc độ. Chờ một lúc hoặc kiểm tra gói của bạn.",
+        "nomodel": "Không tìm thấy mô hình này ở nhà cung cấp. Kiểm tra lại tên mô hình.",
+        "conn": "Không kết nối được tới nhà cung cấp AI.", "fail": "Phân tích thất bại: ",
+        "cfg": "Thiếu hoặc sai thông tin kết nối AI: ", "nofile": "Hãy chọn một tệp trước.",
+        "ftype": "Chỉ hỗ trợ tệp .pdf hoặc .txt.", "infl": "Lạm phát phải là một số.",
+        "Unknown provider": "Nhà cung cấp không hợp lệ", "API key looks invalid": "Key có vẻ không hợp lệ",
+        "Model name has invalid characters": "Tên mô hình có ký tự không hợp lệ",
+        "PDF is larger than 20MB": "Tệp PDF lớn hơn 20 MB",
+        "No readable text in this PDF (probably a scan). Use a text-based PDF or a .txt copy.":
+            "PDF này không có chữ đọc được (có thể là bản scan). Hãy dùng PDF có chữ hoặc bản .txt.",
+    },
+    "en": {
+        "login": "Please sign in.", "auth": "The key is invalid or not allowed to use this model.",
+        "rate": "The key is out of quota or rate-limited. Wait a moment or check your plan.",
+        "nomodel": "This model was not found at the provider. Check the model name.",
+        "conn": "Cannot reach the AI provider.", "fail": "Analysis failed: ",
+        "cfg": "Missing or invalid AI connection details: ", "nofile": "Choose a file first.",
+        "ftype": "Only .pdf or .txt files are supported.", "infl": "Inflation must be a number.",
+    },
+}
+
+
+def m(lang: str, key: str) -> str:
+    """Server message in `lang`; an unknown key (e.g. an English ValueError text) falls back to itself."""
+    return MSG[lang].get(key, key)
+
+
+def friendly(e: Exception, cfg, lang: str = "en") -> tuple:
+    """(message, http status); the key is never echoed back."""
+    if isinstance(e, (openai.AuthenticationError, openai.PermissionDeniedError)):
+        return m(lang, "auth"), 400
     if isinstance(e, openai.RateLimitError):
-        return "Key đã hết hạn mức hoặc bị giới hạn tốc độ. Chờ một lúc hoặc kiểm tra gói của bạn.", 429
+        return m(lang, "rate"), 429
     if isinstance(e, openai.NotFoundError):
-        return "Không tìm thấy mô hình này ở nhà cung cấp. Kiểm tra lại tên mô hình.", 400
+        return m(lang, "nomodel"), 400
     if isinstance(e, (openai.APIConnectionError, openai.APITimeoutError)):
-        return "Không kết nối được tới nhà cung cấp AI.", 502
-    return "Phân tích thất bại: " + ca.scrub(str(e), cfg)[:300], 500
+        return m(lang, "conn"), 502
+    return m(lang, "fail") + ca.scrub(str(e), cfg)[:300], 500
 
 
 def read_cfg(src):
@@ -358,40 +473,43 @@ def read_cfg(src):
 
 @app.post("/api/check")
 def check():
+    src = request.get_json(silent=True) or {}
+    lang = ca.norm_lang(src.get("lang"))
     if not (OPEN or session.get("ok")):
-        return jsonify(error="Vui lòng đăng nhập."), 401
+        return jsonify(error=m(lang, "login")), 401
     try:
-        cfg = read_cfg(request.get_json(silent=True) or {})
+        cfg = read_cfg(src)
     except ValueError as e:
-        return jsonify(error=str(e)), 400
+        return jsonify(error=m(lang, str(e))), 400
     try:
         ca.get_client(cfg).chat.completions.create(
             model=cfg.model, max_tokens=5, messages=[{"role": "user", "content": "ping"}])
     except Exception as e:
-        msg, code = friendly(e, cfg)
+        msg, code = friendly(e, cfg, lang)
         return jsonify(error=msg), code
     return jsonify(ok=True)
 
 
 @app.post("/analyze")
 def analyze():
+    lang = ca.norm_lang(request.form.get("lang"))
     if not (OPEN or session.get("ok")):
-        return jsonify(error="Vui lòng đăng nhập."), 401
+        return jsonify(error=m(lang, "login")), 401
     try:
         cfg = read_cfg(request.form)
     except ValueError as e:
-        return jsonify(error=f"Thiếu hoặc sai thông tin kết nối AI: {e}"), 400
+        return jsonify(error=m(lang, "cfg") + m(lang, str(e))), 400
     f = request.files.get("file")
     if not f or not f.filename:
-        return jsonify(error="Hãy chọn một tệp trước."), 400
+        return jsonify(error=m(lang, "nofile")), 400
     suffix = Path(f.filename).suffix.lower()
     if suffix not in (".pdf", ".txt"):
-        return jsonify(error="Chỉ hỗ trợ tệp .pdf hoặc .txt."), 400
+        return jsonify(error=m(lang, "ftype")), 400
     try:
         raw = request.form.get("inflation", "").strip()
         inflation = float(raw.replace(",", ".")) / 100 if raw else None
     except ValueError:
-        return jsonify(error="Lạm phát phải là một số."), 400
+        return jsonify(error=m(lang, "infl")), 400
 
     try:
         with tempfile.TemporaryDirectory() as d:
@@ -400,16 +518,16 @@ def analyze():
             try:
                 text = ca.load_content(path)
             except ValueError as e:
-                return jsonify(error=str(e)), 400
+                return jsonify(error=m(lang, str(e))), 400
         out = []
-        for ext in ca.extract(text, cfg):
-            metrics = ca.compute_metrics(ext, inflation, date.today())
-            out.append({"extraction": ext.model_dump(), "metrics": metrics, "advice": ca.advise(ext, metrics, cfg)})
+        for ext in ca.extract(text, cfg, lang):
+            metrics = ca.localize_metrics(ca.compute_metrics(ext, inflation, date.today()), lang)
+            out.append({"extraction": ext.model_dump(), "metrics": metrics, "advice": ca.advise(ext, metrics, cfg, lang)})
     except Exception as e:
         print("Analysis failed:", type(e).__name__, ca.scrub(str(e), cfg)[:300], file=sys.stderr)
-        msg, code = friendly(e, cfg)
+        msg, code = friendly(e, cfg, lang)
         return jsonify(error=msg), code
-    return jsonify(contracts=out, disclaimer=ca.DISCLAIMER, provider=cfg.label, model=cfg.model)
+    return jsonify(contracts=out, disclaimer=ca.DISCLAIMERS[lang], provider=cfg.label, model=cfg.model, lang=lang)
 
 
 TUNNEL_WAIT = 60  # seconds to wait for the tunnel to connect

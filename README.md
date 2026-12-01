@@ -71,7 +71,7 @@ Nếu mở công khai không đăng nhập, ai cũng có thể tải tệp lên 
 
 - Đã kiểm thử bằng AI giả lập: đăng nhập, kiểm tra key, luồng phân tích, việc key không xuất hiện trong phản hồi hay thông báo lỗi, giao diện máy tính và điện thoại. **Chưa thử với key Gemini hoặc OpenRouter thật, chưa thử Ollama thật, chưa thử triển khai Render thật.** Điểm cuối tương thích OpenAI của Gemini và Ollama chạy theo tài liệu của họ và cần thử thật trước khi tin cậy.
 - Chưa đọc PDF ảnh quét (chưa có OCR). Chưa tính lãi thả nổi (báo là chưa hỗ trợ).
-- Bộ lọc chặn câu khuyên quyết định hiện viết cho tiếng Anh. Nội dung AI viết (giải thích, lời miễn trừ) đang bằng tiếng Anh; chọn ngôn ngữ báo cáo là việc chưa làm.
+- Ngôn ngữ: giao diện và toàn bộ báo cáo dùng **một ngôn ngữ duy nhất**, Việt (VI) hoặc Anh (EN), chọn bằng nút ở góc trên, bất kể hợp đồng viết bằng tiếng nào. Câu trích nguyên văn làm bằng chứng vẫn giữ ngôn ngữ của hợp đồng. Phần báo cáo do AI dịch/viết nên có thể sai sót; bộ lọc chặn câu khuyên quyết định đã có cho cả hai ngôn ngữ nhưng **chưa thử với AI thật**. Ngôn ngữ khác ngoài VI/EN chưa hỗ trợ.
 - Bước trích xuất có thể bỏ sót điều khoản.
 
 ## Tệp trong repo
