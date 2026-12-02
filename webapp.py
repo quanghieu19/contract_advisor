@@ -428,6 +428,7 @@ MSG = {
         "rate": "Key đã hết hạn mức hoặc bị giới hạn tốc độ. Chờ một lúc hoặc kiểm tra gói của bạn.",
         "nomodel": "Không tìm thấy mô hình này ở nhà cung cấp. Kiểm tra lại tên mô hình.",
         "conn": "Không kết nối được tới nhà cung cấp AI.", "fail": "Phân tích thất bại: ",
+        "upstream": "Nhà cung cấp AI báo lỗi máy chủ (quá tải hoặc tạm ngưng). Thử lại sau 1–2 phút, hoặc đổi mô hình/nhà cung cấp. Mã lỗi: ",
         "cfg": "Thiếu hoặc sai thông tin kết nối AI: ", "nofile": "Hãy chọn một tệp trước.",
         "ftype": "Chỉ hỗ trợ tệp .pdf hoặc .txt.", "infl": "Lạm phát phải là một số.",
         "Unknown provider": "Nhà cung cấp không hợp lệ", "API key looks invalid": "Key có vẻ không hợp lệ",
@@ -441,6 +442,7 @@ MSG = {
         "rate": "The key is out of quota or rate-limited. Wait a moment or check your plan.",
         "nomodel": "This model was not found at the provider. Check the model name.",
         "conn": "Cannot reach the AI provider.", "fail": "Analysis failed: ",
+        "upstream": "The AI provider reported a server error (overloaded or temporarily down). Retry in 1-2 minutes, or change model/provider. Error code: ",
         "cfg": "Missing or invalid AI connection details: ", "nofile": "Choose a file first.",
         "ftype": "Only .pdf or .txt files are supported.", "infl": "Inflation must be a number.",
     },
@@ -462,6 +464,9 @@ def friendly(e: Exception, cfg, lang: str = "en") -> tuple:
         return m(lang, "nomodel"), 400
     if isinstance(e, (openai.APIConnectionError, openai.APITimeoutError)):
         return m(lang, "conn"), 502
+    if isinstance(e, openai.APIStatusError) and e.status_code >= 500:
+        body = ca.scrub(str(getattr(e, "body", "") or ""), cfg)[:200]
+        return m(lang, "upstream") + str(e.status_code) + (" · " + body if body else ""), 502
     return m(lang, "fail") + ca.scrub(str(e), cfg)[:300], 500
 
 
@@ -485,6 +490,8 @@ def check():
         ca.get_client(cfg).chat.completions.create(
             model=cfg.model, max_tokens=5, messages=[{"role": "user", "content": "ping"}])
     except Exception as e:
+        # the key is scrubbed; Render's Logs tab shows this line
+        print("Key check failed:", cfg.label, cfg.model, type(e).__name__, ca.scrub(str(e), cfg)[:300], file=sys.stderr)
         msg, code = friendly(e, cfg, lang)
         return jsonify(error=msg), code
     return jsonify(ok=True)
