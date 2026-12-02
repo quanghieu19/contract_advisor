@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
 # >>> Folder the bot reads contracts from (override with the CONTRACT_DIR environment variable) <<<
-CONTRACT_DIR = os.getenv("CONTRACT_DIR", r"C:\Users\QUANG HIEU\OneDrive\Máy tính\Contract_advisor")
+CONTRACT_DIR = os.getenv("CONTRACT_DIR", "contracts")
 
 MODEL = os.getenv("ADVISOR_MODEL", "google/gemini-2.5-flash")
 MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -99,13 +99,13 @@ def scrub(text: str, cfg: Optional[LLMConfig]) -> str:
     return text.replace(cfg.api_key, "***") if cfg and cfg.api_key else text
 
 
-def get_client(cfg: Optional[LLMConfig] = None) -> OpenAI:
+def get_client(cfg: Optional[LLMConfig] = None, timeout: float = 120, retries: int = 2) -> OpenAI:
     if cfg is None:  # command-line use: key from the environment, as before
         key = os.getenv("OPENROUTER_API_KEY")
         if not key:
             sys.exit("Set the OPENROUTER_API_KEY environment variable first.")
         cfg = LLMConfig(key, PROVIDERS["openrouter"]["base_url"], MODEL, "OpenRouter")
-    return OpenAI(base_url=cfg.base_url, api_key=cfg.api_key, timeout=120, max_retries=2)
+    return OpenAI(base_url=cfg.base_url, api_key=cfg.api_key, timeout=timeout, max_retries=retries)
 
 
 # ----------------------------------------------------------------------------

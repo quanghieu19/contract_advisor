@@ -487,7 +487,7 @@ def check():
     except ValueError as e:
         return jsonify(error=m(lang, str(e))), 400
     try:
-        ca.get_client(cfg).chat.completions.create(
+        ca.get_client(cfg, timeout=25, retries=0).chat.completions.create(  # fail fast: Render cuts requests near 100 s
             model=cfg.model, max_tokens=5, messages=[{"role": "user", "content": "ping"}])
     except Exception as e:
         # the key is scrubbed; Render's Logs tab shows this line
