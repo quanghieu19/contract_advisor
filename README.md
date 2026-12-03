@@ -10,6 +10,28 @@ Trợ lí đọc hợp đồng cho người không có chuyên môn pháp lí ha
 4. **Nội dung hợp đồng được gửi tới nhà cung cấp AI bạn chọn.** Quyền riêng tư phụ thuộc lựa chọn đó (xem bảng dưới). Chỉ chế độ Ollama giữ toàn bộ nội dung trên máy bạn.
 5. **Chi phí và hạn mức do key của bạn chịu.** Nhóm không chịu trách nhiệm cho khoản phí hay việc hết hạn mức.
 
+## Thông tin nộp bài
+
+**Sản phẩm trực tuyến:** https://contract-advisor.onrender.com (đăng nhập bằng tài khoản dùng thử ghi trong tài liệu hướng dẫn 1 trang; cần API key của chính bạn, xem bên dưới). **Lần mở đầu có thể phải đợi:** gói miễn phí của Render tự ngủ khi lâu không có người vào. Khi đó trình duyệt hiện màn hình đen của Render với dòng chữ "SERVICE WAKING UP", "ALLOCATING COMPUTE RESOURCES", "STARTING THE INSTANCE". Đây là hiện tượng bình thường, **chỉ cần đợi** (thường dưới 1 phút, có thể lâu hơn nếu máy chủ phải dựng lại sau thời gian dài không dùng); trang tự chuyển sang màn hình đăng nhập, không cần bấm gì. Nếu sau vài phút vẫn chưa thấy, tải lại trang.
+
+**Cách chạy nhanh trên máy:** `pip install -r requirements.txt`, rồi `python webapp.py` và mở `http://127.0.0.1:5000` (chi tiết ở mục "Chạy trên máy bạn"). Hai hợp đồng mẫu tổng hợp để thử nằm trong `samples/` (`sample_saas_vi.txt`, `sample_saas_en.txt`); đây là mẫu do nhóm tự viết, không phải hợp đồng thật.
+
+**Công nghệ sử dụng**
+- Python 3, Flask (web), giao diện HTML/CSS/JavaScript thuần (không dùng framework front-end, không tải script bên ngoài).
+- Tính toán tài chính (IRR, CAGR, hạn chót báo không gia hạn) viết bằng code Python thuần, không do AI tính.
+- AI đọc hợp đồng và viết giải thích qua giao diện tương thích OpenAI (Gemini, OpenRouter hoặc Ollama chạy cục bộ).
+- Triển khai: Render (gói miễn phí) qua `gunicorn`.
+
+**Thư viện mã nguồn mở** (cài từ PyPI qua `requirements.txt`; giấy phép theo hiểu biết của nhóm, nên đối chiếu trang gốc của từng thư viện)
+- Flask (BSD-3-Clause), openai (Python SDK, Apache-2.0), pypdf (BSD-3-Clause), pydantic (MIT), python-dateutil (Apache-2.0/BSD), gunicorn (MIT).
+- Công cụ ngoài, tùy chọn: `cloudflared` (Cloudflare Tunnel) chỉ dùng cho `--share`; Ollama chỉ dùng cho chế độ offline. Cả hai không đi kèm mã nguồn.
+
+**Công cụ AI đã dùng**
+- Khi phát triển: Claude (Anthropic) được nhóm dùng để viết và sửa mã, soạn tài liệu và slide. Mã đã được nhóm chạy kiểm tra bằng bộ kiểm thử tự động có sẵn (`python contract_advisor.py --test`) và bộ giả lập AI; chưa kiểm tra với hợp đồng thật.
+- Khi sản phẩm chạy: mô hình `google/gemini-2.5-flash` qua OpenRouter (cách ghép dùng cho kết quả trên slide), hoặc Google Gemini trực tiếp, hoặc Ollama; dùng API key của người dùng.
+
+**Tài sản có sẵn:** không đi kèm ảnh, bộ dữ liệu hay trọng số mô hình đã huấn luyện. Chỉ có hai tệp hợp đồng mẫu tổng hợp trong `samples/`. Giao diện không dùng ảnh hay phông chữ tải ngoài (dùng phông hệ thống). Slide mô tả dự án (tệp riêng) dùng phông Be Vietnam Pro và Playfair Display (giấy phép SIL OFL).
+
 ## Chọn nhà cung cấp AI
 
 | Nhà cung cấp | Cần | Dữ liệu đi đâu | Ghi chú |
@@ -56,7 +78,7 @@ Tên miền miễn phí cố định là tên miền con của host, ví dụ `c
 2. Trên render.com: đăng nhập bằng GitHub → **New → Blueprint** → chọn repo → **Apply**.
 3. Trang được khóa bằng tài khoản. Trong Render (mục **Environment**) đặt `WEBAPP_USERS` dạng `ten1:matkhau1,ten2:matkhau2` (mật khẩu không chứa dấu phẩy). Muốn mở công khai không đăng nhập thì đặt `WEBAPP_OPEN=1` và bỏ `WEBAPP_USERS`.
 
-Giới hạn: gói miễn phí tự ngủ khi lâu không có người vào, lần mở đầu chậm khoảng một phút (không phải 24/24 thật). Chế độ Ollama không dùng được trên máy chủ. Tên miền riêng (ví dụ `.com`) phải mua và gắn thêm trong cài đặt của Render. Chính sách và giới hạn hiện tại của Render chưa được kiểm tra; **chưa triển khai thử thực tế**.
+Giới hạn: gói miễn phí tự ngủ khi lâu không có người vào; lần mở đầu hiện màn hình chờ "SERVICE WAKING UP" của Render và cần đợi (thường khoảng một phút, có thể lâu hơn khi phải dựng lại sau thời gian dài; không phải 24/24 thật). Các yêu cầu phân tích dài cũng có thể bị proxy của Render cắt gần mốc 100 giây. Chế độ Ollama không dùng được trên máy chủ. Tên miền riêng (ví dụ `.com`) phải mua và gắn thêm trong cài đặt của Render. Chính sách và giới hạn hiện tại của Render chưa được kiểm tra; nhóm đã triển khai và chạy thử trang này trên Render.
 
 Nếu mở công khai không đăng nhập, ai cũng có thể tải tệp lên máy chủ; tiền AI do key của từng người chịu, nhưng tài nguyên máy chủ do người vận hành chịu.
 
@@ -69,7 +91,7 @@ Nếu mở công khai không đăng nhập, ai cũng có thể tải tệp lên 
 
 ## Trạng thái kiểm thử và giới hạn đã biết
 
-- Đã kiểm thử bằng AI giả lập: đăng nhập, kiểm tra key, luồng phân tích, việc key không xuất hiện trong phản hồi hay thông báo lỗi, giao diện máy tính và điện thoại. **Chưa thử với key Gemini hoặc OpenRouter thật, chưa thử Ollama thật, chưa thử triển khai Render thật.** Điểm cuối tương thích OpenAI của Gemini và Ollama chạy theo tài liệu của họ và cần thử thật trước khi tin cậy.
+- Đã kiểm thử bằng AI giả lập: đăng nhập, kiểm tra key, luồng phân tích, việc key không xuất hiện trong phản hồi hay thông báo lỗi, giao diện máy tính và điện thoại. Sau đó nhóm đã chạy thử trang đã triển khai trên Render với một key Google Gemini thật (đăng nhập, kiểm tra key, phân tích hợp đồng mẫu; xem video giới thiệu). **Cách ghép OpenRouter thật trên trang đã triển khai và Ollama thật chưa được thử lại ở bước này.** Điểm cuối tương thích OpenAI của Gemini và Ollama chạy theo tài liệu của họ và cần thử thật trước khi tin cậy.
 - Chưa đọc PDF ảnh quét (chưa có OCR). Chưa tính lãi thả nổi (báo là chưa hỗ trợ).
 - Ngôn ngữ: giao diện và toàn bộ báo cáo dùng **một ngôn ngữ duy nhất**, Việt (VI) hoặc Anh (EN), chọn bằng nút ở góc trên, bất kể hợp đồng viết bằng tiếng nào. Câu trích nguyên văn làm bằng chứng vẫn giữ ngôn ngữ của hợp đồng. Phần báo cáo do AI dịch/viết nên có thể sai sót; bộ lọc chặn câu khuyên quyết định đã có cho cả hai ngôn ngữ nhưng **chưa thử với AI thật**. Ngôn ngữ khác ngoài VI/EN chưa hỗ trợ.
 - Bước trích xuất có thể bỏ sót điều khoản.
